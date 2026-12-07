@@ -154,7 +154,7 @@ describe("CategoryAutocomplete", () => {
       />,
     );
 
-    const input = screen.getByTestId("input");
+    const input = screen.getByTestId("autocomplete-input");
     fireEvent.change(input, { target: { value: "food" } });
 
     // Should show Food and Groceries (Groceries has parent Food)
@@ -179,7 +179,7 @@ describe("CategoryAutocomplete", () => {
       />,
     );
 
-    const input = screen.getByTestId("input");
+    const input = screen.getByTestId("autocomplete-input");
     fireEvent.change(input, { target: { value: "food" } });
 
     expect(screen.getByTestId("item-cat-2")).toBeInTheDocument();
@@ -217,7 +217,7 @@ describe("CategoryAutocomplete", () => {
       />,
     );
 
-    const input = screen.getByTestId("input");
+    const input = screen.getByTestId("autocomplete-input");
     fireEvent.change(input, { target: { value: "food" } });
 
     expect(screen.getByTestId("item-cat-1")).toBeInTheDocument();
@@ -239,7 +239,7 @@ describe("CategoryAutocomplete", () => {
       />,
     );
 
-    const input = screen.getByTestId("input");
+    const input = screen.getByTestId("autocomplete-input");
     fireEvent.change(input, { target: { value: "" } });
 
     expect(screen.getByTestId("item-cat-1")).toBeInTheDocument();
@@ -410,7 +410,7 @@ describe("CategoryAutocomplete", () => {
 
     const autocomplete = screen.getByTestId("combobox");
     expect(autocomplete).toBeInTheDocument();
-    expect(screen.getByTestId("input")).toHaveClass("h-8");
+    expect(screen.getByTestId("autocomplete-input")).toHaveClass("h-8");
     expect(autocomplete).toHaveAttribute("data-fullwidth", "false");
   });
 
@@ -434,7 +434,7 @@ describe("CategoryAutocomplete", () => {
     expect(screen.queryByTestId("item-cat-1")).not.toBeInTheDocument();
     expect(screen.queryByTestId("item-cat-2")).not.toBeInTheDocument();
     expect(screen.queryByTestId("item-cat-3")).not.toBeInTheDocument();
-    const itemsContainer = screen.getByTestId("listbox");
+    const itemsContainer = screen.getByTestId("autocomplete-items");
     expect(itemsContainer).toBeEmptyDOMElement();
   });
 

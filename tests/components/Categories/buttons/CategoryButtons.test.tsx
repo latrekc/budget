@@ -37,8 +37,6 @@ jest.mock("@/components/Categories/buttons/CategoryDeleteButton", () => {
   };
 });
 
-// Mock HeroUI ButtonGroup
-
 import { useFragment } from "react-relay";
 
 describe("CategoryButtons", () => {
@@ -55,7 +53,7 @@ describe("CategoryButtons", () => {
       .mockReturnValueOnce(mockCategories);
   });
 
-  it("renders ButtonGroup", () => {
+  it("renders the buttons as one group", () => {
     render(
       <CategoryButtons
         categories={asFragment<CategoryButtons_Categories$key>({})}
@@ -63,7 +61,7 @@ describe("CategoryButtons", () => {
       />,
     );
 
-    expect(screen.getByTestId("button-group")).toBeInTheDocument();
+    expect(screen.getByRole("group")).toBeInTheDocument();
   });
 
   it("renders CategoryAddButton when withAddButton is true", () => {
@@ -145,7 +143,7 @@ describe("CategoryButtons", () => {
       />,
     );
 
-    const buttonGroup = screen.getByTestId("button-group");
+    const buttonGroup = screen.getByRole("group");
     const buttons = buttonGroup.children;
 
     expect(buttons[0]).toHaveAttribute("data-testid", "category-add-button");

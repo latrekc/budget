@@ -186,10 +186,17 @@ export default function TransactionsTable({
     }
   }, []);
 
-  const items = useMemo(() => transactions?.edges ?? [], [transactions?.edges]);
+  // Skip null edges and nodes without an id, so every row has a unique key.
+  const items = useMemo(
+    () =>
+      (transactions?.edges ?? []).flatMap((edge) =>
+        edge?.node?.id == null ? [] : [{ id: edge.node.id, node: edge.node }],
+      ),
+    [transactions?.edges],
+  );
 
   return (
-    <Table variant="secondary">
+    <Table variant="primary">
       <Table.ScrollContainer className="max-h-[720px] overflow-y-auto">
         <Table.Content
           aria-label="Transaction"
@@ -225,11 +232,11 @@ export default function TransactionsTable({
               {(item) => (
                 <Table.Row
                   className={`${
-                    item?.node?.completed
+                    item.node.completed
                       ? "bg-white hover:bg-stone-100"
                       : "bg-lime-50 hover:bg-lime-100"
                   } `}
-                  id={item?.node?.id ?? ""}
+                  id={item.id}
                 >
                   <Table.Cell className="pe-0">
                     <Checkbox aria-label="Select row" slot="selection">
@@ -243,13 +250,11 @@ export default function TransactionsTable({
                   <Table.Collection items={columns}>
                     {(column) => (
                       <Table.Cell className={cellAlign(column.key)}>
-                        {item?.node == null ? null : (
-                          <RenderCell
-                            categories={categories}
-                            columnKey={column.key}
-                            transaction={item.node}
-                          />
-                        )}
+                        <RenderCell
+                          categories={categories}
+                          columnKey={column.key}
+                          transaction={item.node}
+                        />
                       </Table.Cell>
                     )}
                   </Table.Collection>

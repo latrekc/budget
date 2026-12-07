@@ -91,10 +91,17 @@ export default function RatesTable({
     }
   }, []);
 
-  const items = useMemo(() => rates?.edges ?? [], [rates?.edges]);
+  // Skip null edges and nodes without an id, so every row has a unique key.
+  const items = useMemo(
+    () =>
+      (rates?.edges ?? []).flatMap((edge) =>
+        edge?.node?.id == null ? [] : [{ id: edge.node.id, node: edge.node }],
+      ),
+    [rates?.edges],
+  );
 
   return (
-    <Table variant="secondary">
+    <Table variant="primary">
       <h2>
         Currency rates for {currency} to {DEFAULT_CURRENCY}
       </h2>
@@ -119,14 +126,12 @@ export default function RatesTable({
               {(item) => (
                 <Table.Row
                   className={"bg-white hover:bg-stone-100"}
-                  id={item?.node?.id ?? undefined}
+                  id={item.id}
                 >
                   <Table.Collection items={columns}>
                     {(column) => (
                       <Table.Cell className={cellAlign(column.key)}>
-                        {item?.node == null ? null : (
-                          <RenderCell columnKey={column.key} rate={item.node} />
-                        )}
+                        <RenderCell columnKey={column.key} rate={item.node} />
                       </Table.Cell>
                     )}
                   </Table.Collection>

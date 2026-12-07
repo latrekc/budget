@@ -111,13 +111,14 @@ export default function CategoryAutocomplete({
       <ComboBox.InputGroup>
         <Input
           className={isSmall ? "h-8 text-sm" : undefined}
+          data-testid="autocomplete-input"
           placeholder="Select category"
         />
         <ComboBox.Trigger />
       </ComboBox.InputGroup>
       <FieldError>{error}</FieldError>
       <ComboBox.Popover className="w-[450px]">
-        <ListBox>
+        <ListBox data-testid="autocomplete-items">
           {(category: Category) => (
             <ListBox.Item id={category.id} textValue={category.name}>
               <div className="flex shrink flex-row flex-wrap">

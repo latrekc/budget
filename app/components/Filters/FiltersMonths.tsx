@@ -118,9 +118,10 @@ export default function FiltersMonths({
     [months, yearMode],
   );
 
-  const [expandedKeys, setExpandedKeys] = useState<Set<Key>>(
-    () => new Set([[...years.keys()][0]?.toString()]),
-  );
+  const [expandedKeys, setExpandedKeys] = useState<Set<Key>>(() => {
+    const firstYear = [...years.keys()][0];
+    return new Set(firstYear == undefined ? [] : [firstYear.toString()]);
+  });
   const onExpandedChange = useCallback(
     (keys: Set<Key>) => setExpandedKeys(keys),
     [],

@@ -1,4 +1,3 @@
-import { ButtonGroup } from "@heroui/react";
 import { graphql, useFragment } from "react-relay";
 
 import { CategoryButtons$key } from "./__generated__/CategoryButtons.graphql";
@@ -39,11 +38,11 @@ export default function CategoryButtons({
   );
 
   return (
-    <ButtonGroup>
+    <div className="flex" role="group">
       {withAddButton ? <CategoryAddButton parent={category.id} /> : null}
       <CategoryEditButton category={category} />
       <CategoryMoveButton categories={categories} category={category} />
       <CategoryDeleteButton category={category} />
-    </ButtonGroup>
+    </div>
   );
 }
