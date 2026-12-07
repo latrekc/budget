@@ -2,11 +2,12 @@ import { PubSubChannels } from "@/lib/types";
 import { usePubSub } from "@/lib/usePubSub";
 import {
   Button,
+  FieldError,
   Input,
+  Label,
   Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@nextui-org/react";
+  TextField,
+} from "@heroui/react";
 import { FormEvent, useCallback, useMemo, useState } from "react";
 import { LuTextCursorInput } from "react-icons/lu";
 import { graphql, useFragment, useMutation } from "react-relay";
@@ -52,10 +53,11 @@ export default function CategoryEditButton({
   const [value, setValue] = useState(category.name);
   const [error, setError] = useState<Error | null>(null);
 
+  // Highlight the input while it holds an unsaved change.
   const variant = useMemo(() => {
     return value.length > 0 && value.trim() != category.name
-      ? "bordered"
-      : "flat";
+      ? "primary"
+      : "secondary";
   }, [category.name, value]);
 
   const [isOpen, setIsOpen] = useState(false);
@@ -99,50 +101,40 @@ export default function CategoryEditButton({
     [category, commitEditMutation, publish, value],
   );
 
+  const label =
+    category.parentCategory != null ? "Edit subcategory" : "Edit category";
+
   return (
-    <Popover
-      backdrop="opaque"
-      isOpen={isOpen}
-      onOpenChange={onOpenChange}
-      showArrow
-    >
-      <PopoverTrigger>
-        <Button
-          aria-label="Edit category"
-          isIconOnly
-          size="sm"
-          title="Edit category"
-          variant="flat"
-        >
-          <LuTextCursorInput size="2em" />
-        </Button>
-      </PopoverTrigger>
-      <PopoverContent className="w-[320px]">
-        {() => (
+    <Popover isOpen={isOpen} onOpenChange={onOpenChange}>
+      <Button
+        aria-label="Edit category"
+        isIconOnly
+        render={(props) => <button {...props} title="Edit category" />}
+        size="sm"
+        variant="tertiary"
+      >
+        <LuTextCursorInput size="2em" />
+      </Button>
+      <Popover.Content className="w-[320px]">
+        <Popover.Arrow />
+        <Popover.Dialog aria-label={label}>
           <div className="w-full p-4">
             <form onSubmit={onEdit}>
-              <Input
-                autoFocus
+              <TextField
                 className="p-4"
-                data-testid="input"
-                errorMessage={error?.message}
                 isDisabled={isEditMutationInFlight}
                 isInvalid={error != null}
-                label={
-                  category.parentCategory != null
-                    ? "Edit subcategory"
-                    : "Edit category"
-                }
-                labelPlacement="inside"
-                onValueChange={setValue}
-                size="sm"
+                onChange={setValue}
                 value={value}
-                variant={variant}
-              />
+              >
+                <Label>{label}</Label>
+                <Input autoFocus data-testid="input" variant={variant} />
+                <FieldError>{error?.message}</FieldError>
+              </TextField>
             </form>
           </div>
-        )}
-      </PopoverContent>
+        </Popover.Dialog>
+      </Popover.Content>
     </Popover>
   );
 }

@@ -1,4 +1,4 @@
-import { Checkbox, CheckboxGroup, Chip } from "@nextui-org/react";
+import { Checkbox, CheckboxGroup, Chip, CloseButton } from "@heroui/react";
 import { Dispatch, useCallback, useMemo } from "react";
 
 import { DEFAULT_CURRENCY } from "@/lib/types";
@@ -72,8 +72,12 @@ export default function FiltersSources({
       {filters.sources && (
         <div className="inline-flex flex-wrap items-center justify-start gap-2 pb-3">
           {filters.sources?.map((source) => (
-            <Chip key={source} onClose={() => onRemove(source)} variant="flat">
+            <Chip key={source} variant="tertiary">
               {source}
+              <CloseButton
+                aria-label={`Remove ${source}`}
+                onPress={() => onRemove(source)}
+              />
             </Chip>
           ))}
         </div>
@@ -81,39 +85,42 @@ export default function FiltersSources({
 
       <CheckboxGroup
         aria-label="Filter by source"
-        classNames={{
-          wrapper: "gap-1",
-        }}
+        className="gap-1"
         data-testid="checkbox-group"
-        onValueChange={setSelected}
+        onChange={setSelected}
         value={value}
       >
         {sources.map(({ income, outcome, source }) => (
           <Checkbox
-            className="m-0 min-w-[100%] flex-none cursor-pointer gap-2 rounded-lg border-2 border-white p-4 hover:bg-content2 data-[selected=true]:border-primary"
+            className="m-0 min-w-[100%] flex-none cursor-pointer gap-2 rounded-lg border-2 border-white p-4 hover:bg-default data-[selected=true]:border-accent"
             data-testid="source-item"
             key={source}
             value={source}
           >
-            <div className="flex flex-row items-center gap-4 text-xl">
-              <SourceImage source={source} />
-              <span>{source}</span>
-              {income !== 0 && (
-                <AmountValue
-                  amount={income}
-                  currency={DEFAULT_CURRENCY}
-                  round
-                />
-              )}
-              {income !== 0 && outcome !== 0 && " / "}
-              {outcome !== 0 && (
-                <AmountValue
-                  amount={outcome}
-                  currency={DEFAULT_CURRENCY}
-                  round
-                />
-              )}
-            </div>
+            <Checkbox.Content>
+              <Checkbox.Control>
+                <Checkbox.Indicator />
+              </Checkbox.Control>
+              <div className="flex flex-row items-center gap-4 text-xl">
+                <SourceImage source={source} />
+                <span>{source}</span>
+                {income !== 0 && (
+                  <AmountValue
+                    amount={income}
+                    currency={DEFAULT_CURRENCY}
+                    round
+                  />
+                )}
+                {income !== 0 && outcome !== 0 && " / "}
+                {outcome !== 0 && (
+                  <AmountValue
+                    amount={outcome}
+                    currency={DEFAULT_CURRENCY}
+                    round
+                  />
+                )}
+              </div>
+            </Checkbox.Content>
           </Checkbox>
         ))}
       </CheckboxGroup>

@@ -2,18 +2,8 @@
 
 import { PubSubChannels } from "@/lib/types";
 import { usePubSub } from "@/lib/usePubSub";
-import {
-  Selection,
-  Spinner,
-  Table,
-  TableBody,
-  TableCell,
-  TableColumn,
-  TableHeader,
-  TableRow,
-} from "@nextui-org/react";
-import { useInfiniteScroll } from "@nextui-org/use-infinite-scroll";
-import { useCallback, useEffect, useMemo, type RefObject } from "react";
+import { Checkbox, Spinner, Table, type Selection } from "@heroui/react";
+import { useCallback, useEffect, useMemo } from "react";
 import { graphql, useFragment, usePaginationFragment } from "react-relay";
 
 import { FiltersState } from "../Filters/FiltersReducer";
@@ -167,14 +157,10 @@ export default function TransactionsTable({
     }
   }, [hasNext, isLoadingNext, loadNext]);
 
-  const [loaderRef, scrollerRef] = useInfiniteScroll({
-    hasMore: hasNext,
-    onLoadMore: loadMore,
-  });
-
   const columns = useMemo(
     () =>
-      Object.values(Colunms).map((column) => ({
+      Object.entries(Colunms).map(([id, column]) => ({
+        id,
         key: column,
         label: column,
       })),
@@ -200,69 +186,96 @@ export default function TransactionsTable({
     }
   }, []);
 
-  const items = useMemo(() => transactions?.edges ?? [], [transactions?.edges]);
+  // Skip null edges and nodes without an id, so every row has a unique key.
+  const items = useMemo(
+    () =>
+      (transactions?.edges ?? []).flatMap((edge) =>
+        edge?.node?.id == null ? [] : [{ id: edge.node.id, node: edge.node }],
+      ),
+    [transactions?.edges],
+  );
 
   return (
-    <Table
-      aria-label="Transaction"
-      baseRef={scrollerRef}
-      bottomContent={
-        <div
-          className="flex w-full justify-center"
-          data-is-loading={isLoadingNext ? "true" : "false"}
-          data-testid="table-load-more"
-          onClick={loadMore}
-          ref={loaderRef as RefObject<HTMLDivElement>}
+    <Table variant="primary">
+      <Table.ScrollContainer className="max-h-[720px] overflow-y-auto">
+        <Table.Content
+          aria-label="Transaction"
+          onSelectionChange={onSelectionChange}
+          selectedKeys={selectedIds}
+          selectionMode="multiple"
         >
-          {isLoadingNext ? <Spinner color="default" /> : null}
-        </div>
-      }
-      classNames={{
-        wrapper: "max-h-[720px] overflow-y-auto",
-      }}
-      isHeaderSticky
-      onSelectionChange={onSelectionChange}
-      radius="none"
-      selectedKeys={selectedIds}
-      selectionMode="multiple"
-      shadow="none"
-    >
-      <TableHeader columns={columns}>
-        {(column) => (
-          <TableColumn
-            className={cellAlign(column.key as Colunms)}
-            key={column.key}
-          >
-            {column.label}
-          </TableColumn>
-        )}
-      </TableHeader>
+          <Table.Header className="sticky top-0 z-10">
+            <Table.Column className="pe-0">
+              <Checkbox aria-label="Select all" slot="selection">
+                <Checkbox.Content>
+                  <Checkbox.Control>
+                    <Checkbox.Indicator />
+                  </Checkbox.Control>
+                </Checkbox.Content>
+              </Checkbox>
+            </Table.Column>
+            <Table.Collection items={columns}>
+              {(column) => (
+                <Table.Column
+                  className={cellAlign(column.key)}
+                  id={column.id}
+                  isRowHeader={column.key === Colunms.Description}
+                >
+                  {column.label}
+                </Table.Column>
+              )}
+            </Table.Collection>
+          </Table.Header>
 
-      <TableBody emptyContent="No records" items={items}>
-        {(item) => (
-          <TableRow
-            className={`${
-              item?.node?.completed
-                ? "bg-white hover:bg-stone-100"
-                : "bg-lime-50 hover:bg-lime-100"
-            } `}
-            id={item?.node?.id ?? ""}
-            key={item?.node?.id}
-          >
-            {(columnKey) => (
-              <TableCell className={cellAlign(columnKey as Colunms)}>
-                {item?.node == null ? null : (
-                  <RenderCell
-                    categories={categories}
-                    columnKey={columnKey as Colunms}
-                    transaction={item.node}
-                  />
-                )}
-              </TableCell>
-            )}
-          </TableRow>
-        )}
-      </TableBody>
+          <Table.Body renderEmptyState={() => "No records"}>
+            <Table.Collection items={items}>
+              {(item) => (
+                <Table.Row
+                  className={`${
+                    item.node.completed
+                      ? "bg-white hover:bg-stone-100"
+                      : "bg-lime-50 hover:bg-lime-100"
+                  } `}
+                  id={item.id}
+                >
+                  <Table.Cell className="pe-0">
+                    <Checkbox aria-label="Select row" slot="selection">
+                      <Checkbox.Content>
+                        <Checkbox.Control>
+                          <Checkbox.Indicator />
+                        </Checkbox.Control>
+                      </Checkbox.Content>
+                    </Checkbox>
+                  </Table.Cell>
+                  <Table.Collection items={columns}>
+                    {(column) => (
+                      <Table.Cell className={cellAlign(column.key)}>
+                        <RenderCell
+                          categories={categories}
+                          columnKey={column.key}
+                          transaction={item.node}
+                        />
+                      </Table.Cell>
+                    )}
+                  </Table.Collection>
+                </Table.Row>
+              )}
+            </Table.Collection>
+            {hasNext || isLoadingNext ? (
+              <Table.LoadMore
+                data-is-loading={isLoadingNext ? "true" : "false"}
+                data-testid="table-load-more"
+                isLoading={isLoadingNext}
+                onLoadMore={loadMore}
+              >
+                <Table.LoadMoreContent className="flex w-full justify-center">
+                  <Spinner color="current" />
+                </Table.LoadMoreContent>
+              </Table.LoadMore>
+            ) : null}
+          </Table.Body>
+        </Table.Content>
+      </Table.ScrollContainer>
     </Table>
   );
 }

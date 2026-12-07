@@ -177,6 +177,62 @@ describe("TransactionsTable", () => {
     expect(PER_PAGE).toBe(20);
   });
 
+  it("LoadMore onLoadMore calls loadNext PER_PAGE only when hasNext and idle", () => {
+    setupPagination(
+      [{ node: { amount: 1, amount_converted: 1, completed: true, id: "a" } }],
+      true,
+      false,
+    );
+    const { unmount } = render(
+      <TransactionsTable
+        categories={categoriesKey}
+        filters={filters}
+        selectedTransactions={new Set()}
+        setSelectedTransactions={jest.fn()}
+        transactions={transactionsKey}
+      />,
+    );
+    fireEvent.click(screen.getByTestId("table-load-more"));
+    expect(mockLoadNext).toHaveBeenCalledWith(PER_PAGE);
+    unmount();
+
+    mockLoadNext.mockClear();
+    setupPagination(
+      [{ node: { amount: 1, amount_converted: 1, completed: true, id: "a" } }],
+      true,
+      true,
+    );
+    render(
+      <TransactionsTable
+        categories={categoriesKey}
+        filters={filters}
+        selectedTransactions={new Set()}
+        setSelectedTransactions={jest.fn()}
+        transactions={transactionsKey}
+      />,
+    );
+    fireEvent.click(screen.getByTestId("table-load-more"));
+    expect(mockLoadNext).not.toHaveBeenCalled();
+  });
+
+  it("No LoadMore sentinel when there is nothing more to load", () => {
+    setupPagination(
+      [{ node: { amount: 1, amount_converted: 1, completed: true, id: "a" } }],
+      false,
+      false,
+    );
+    render(
+      <TransactionsTable
+        categories={categoriesKey}
+        filters={filters}
+        selectedTransactions={new Set()}
+        setSelectedTransactions={jest.fn()}
+        transactions={transactionsKey}
+      />,
+    );
+    expect(screen.queryByTestId("table-load-more")).not.toBeInTheDocument();
+  });
+
   it("Loading next shows Spinner in LoadMore sentinel when isLoadingNext", () => {
     setupPagination(
       [{ node: { amount: 1, amount_converted: 1, completed: true, id: "a" } }],

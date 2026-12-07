@@ -1,6 +1,6 @@
 "use client";
 
-import { NextUIProvider } from "@nextui-org/react";
+import { RouterProvider } from "@heroui/react";
 import { useRouter } from "next/navigation";
 import { Suspense } from "react";
 import { RelayEnvironmentProvider } from "react-relay";
@@ -14,13 +14,13 @@ export function Providers({ children }: { children: React.ReactNode }) {
 
   return (
     <RelayEnvironmentProvider environment={environment}>
-      <NextUIProvider navigate={router.push}>
+      <RouterProvider navigate={router.push}>
         <PubSubProvider>
           <Suspense>
             <FiltersProvider>{children}</FiltersProvider>
           </Suspense>
         </PubSubProvider>
-      </NextUIProvider>
+      </RouterProvider>
     </RelayEnvironmentProvider>
   );
 }

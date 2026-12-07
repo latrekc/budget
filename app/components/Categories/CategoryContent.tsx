@@ -1,4 +1,4 @@
-import { Checkbox } from "@nextui-org/react";
+import { Checkbox } from "@heroui/react";
 import { useCallback, useContext, useMemo } from "react";
 import { graphql, useFragment } from "react-relay";
 
@@ -91,7 +91,7 @@ export default function CategoryContent({
     </div>
   ) : (
     <Checkbox
-      className={`m-0 mt-1 min-w-[100%] flex-none cursor-pointer gap-4 rounded-lg border-2 border-white p-4 hover:bg-content2 ${
+      className={`m-0 mt-1 min-w-[100%] flex-none cursor-pointer gap-4 rounded-lg border-2 border-white p-4 hover:bg-default ${
         categoryMode === CategoryMode.SELECT
           ? "data-[selected=true]:border-accent"
           : "data-[selected=true]:border-danger"
@@ -100,24 +100,29 @@ export default function CategoryContent({
       key={category.id}
       value={category.id}
     >
-      <div className="flex gap-2">
-        <CategoryChip category={category} onlyLeaf />
-        {category.income !== 0 && (
-          <AmountValue
-            amount={category.income}
-            currency={DEFAULT_CURRENCY}
-            round
-          />
-        )}
-        {category.income !== 0 && category.outcome !== 0 && " / "}
-        {category.outcome !== 0 && (
-          <AmountValue
-            amount={category.outcome}
-            currency={DEFAULT_CURRENCY}
-            round
-          />
-        )}
-      </div>
+      <Checkbox.Content>
+        <Checkbox.Control>
+          <Checkbox.Indicator />
+        </Checkbox.Control>
+        <div className="flex gap-2">
+          <CategoryChip category={category} onlyLeaf />
+          {category.income !== 0 && (
+            <AmountValue
+              amount={category.income}
+              currency={DEFAULT_CURRENCY}
+              round
+            />
+          )}
+          {category.income !== 0 && category.outcome !== 0 && " / "}
+          {category.outcome !== 0 && (
+            <AmountValue
+              amount={category.outcome}
+              currency={DEFAULT_CURRENCY}
+              round
+            />
+          )}
+        </div>
+      </Checkbox.Content>
     </Checkbox>
   );
 }

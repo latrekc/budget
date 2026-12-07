@@ -1,4 +1,4 @@
-import { Link } from "@nextui-org/react";
+import { Link } from "@heroui/react";
 
 export enum PageType {
   Balances = "Balances",
@@ -18,12 +18,12 @@ export default function Header({ active }: { active: PageType }) {
   ];
 
   return (
-    <header className="border-b border-divider">
+    <header className="border-b border-separator">
       <nav className="mx-auto flex max-w-full gap-4 px-4 py-3">
         {pages.map((page) => (
           <div key={page.id} data-active={page.id === active}>
             {page.disabled ? (
-              <span className="text-muted cursor-not-allowed">{page.id}</span>
+              <span className="cursor-not-allowed text-muted">{page.id}</span>
             ) : (
               <Link
                 aria-current={page.id === active ? "page" : undefined}

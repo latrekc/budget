@@ -66,7 +66,7 @@ export default function AmountValue({
     <span
       className={`${
         secondary || amount === 0
-          ? "text-default-500"
+          ? "text-muted"
           : amount > 0
             ? "text-green-900"
             : "text-red-900"

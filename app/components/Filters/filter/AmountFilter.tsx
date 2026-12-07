@@ -1,12 +1,12 @@
 import {
   Button,
+  CloseButton,
   Dropdown,
-  DropdownItem,
-  DropdownMenu,
-  DropdownTrigger,
-  Input,
+  InputGroup,
+  Label,
   Selection,
-} from "@nextui-org/react";
+  TextField,
+} from "@heroui/react";
 import { Dispatch, useCallback, useEffect, useMemo, useState } from "react";
 import { useDebounceValue } from "usehooks-ts";
 
@@ -49,11 +49,12 @@ export default function AmountFilter({
   );
 
   const relations = Object.entries(AmountRelation).map(([id, label]) => (
-    <DropdownItem key={id} value={id}>
+    <Dropdown.Item id={id} key={id} textValue={label}>
       <div className="flex items-center gap-6">
-        {icons[label]} {label}
+        {icons[label]} <Label>{label}</Label>
       </div>
-    </DropdownItem>
+      <Dropdown.ItemIndicator />
+    </Dropdown.Item>
   ));
 
   const onAmountRelationChange = useCallback(
@@ -63,7 +64,7 @@ export default function AmountFilter({
       if (relation instanceof Set) {
         value = enumFromStringValue<AmountRelation>(
           AmountRelation,
-          [...relation.values()][0].toString() ?? AmountRelation.EQUAL,
+          [...relation.values()][0]?.toString() ?? AmountRelation.EQUAL,
         );
       }
 
@@ -76,31 +77,46 @@ export default function AmountFilter({
   );
 
   return (
-    <Input
+    <TextField
       className="w-auto"
-      data-testid="amount-input-field"
-      isClearable
-      label="Search by amount"
-      labelPlacement="outside"
-      onValueChange={onSearch}
-      startContent={
-        <Dropdown>
-          <DropdownTrigger>
-            <Button aria-label="Amount relation" isIconOnly variant="light">
-              {icons[filters.amountRelation ?? AmountRelation.EQUAL]}
-            </Button>
-          </DropdownTrigger>
-          <DropdownMenu
-            onSelectionChange={onAmountRelationChange}
-            selectedKeys={[filters.amountRelation ?? AmountRelation.EQUAL]}
-            selectionMode="single"
-          >
-            {relations}
-          </DropdownMenu>
-        </Dropdown>
-      }
+      onChange={onSearch}
       type="number"
       value={amountValue}
-    />
+    >
+      <Label>Search by amount</Label>
+      <InputGroup>
+        <InputGroup.Prefix>
+          <Dropdown>
+            <Button
+              aria-label="Amount relation"
+              isIconOnly
+              size="sm"
+              variant="ghost"
+            >
+              {icons[filters.amountRelation ?? AmountRelation.EQUAL]}
+            </Button>
+            <Dropdown.Popover>
+              <Dropdown.Menu
+                aria-label="Amount relation"
+                onSelectionChange={onAmountRelationChange}
+                selectedKeys={[filters.amountRelation ?? AmountRelation.EQUAL]}
+                selectionMode="single"
+              >
+                {relations}
+              </Dropdown.Menu>
+            </Dropdown.Popover>
+          </Dropdown>
+        </InputGroup.Prefix>
+        <InputGroup.Input data-testid="amount-input-field" />
+        {amountValue.length > 0 && (
+          <InputGroup.Suffix>
+            <CloseButton
+              aria-label="Clear amount"
+              onPress={() => onSearch("")}
+            />
+          </InputGroup.Suffix>
+        )}
+      </InputGroup>
+    </TextField>
   );
 }

@@ -1,9 +1,4 @@
-import {
-  Button,
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@nextui-org/react";
+import { Button, Popover } from "@heroui/react";
 import React, {
   useCallback,
   useEffect,
@@ -131,33 +126,32 @@ export default function TransactionCellSplitCategoryButton({
 
   return (
     <Popover
-      autoFocus
-      backdrop="opaque"
       isOpen={isOpen}
-      onClose={() =>
-        dispatch({
-          payload: initialState,
-          type: SplitCategoryReducerActionType.ResetState,
-        })
-      }
-      onOpenChange={(open) => setIsOpen(open)}
-      showArrow
+      onOpenChange={(open) => {
+        setIsOpen(open);
+        if (!open) {
+          dispatch({
+            payload: initialState,
+            type: SplitCategoryReducerActionType.ResetState,
+          });
+        }
+      }}
     >
-      <PopoverTrigger>
-        <Button
-          className="p-0"
-          data-testid="btn-Split-category"
-          isIconOnly
-          size="sm"
-          title="Split category"
-          variant="flat"
-        >
-          <LuSplit size="1em" />
-        </Button>
-      </PopoverTrigger>
+      <Button
+        aria-label="Split category"
+        className="p-0"
+        data-testid="btn-Split-category"
+        isIconOnly
+        render={(props) => <button {...props} title="Split category" />}
+        size="sm"
+        variant="tertiary"
+      >
+        <LuSplit size="1em" />
+      </Button>
 
-      <PopoverContent className="w-[550px]">
-        {() => (
+      <Popover.Content className="w-[550px]">
+        <Popover.Arrow />
+        <Popover.Dialog aria-label="Split category">
           <div className="w-full p-4">
             {split.categories.map(({ amounts, id }) => {
               const category = allCategories?.find(
@@ -237,9 +231,11 @@ export default function TransactionCellSplitCategoryButton({
                           type: SplitCategoryReducerActionType.UpdateCategory,
                         });
                       }}
+                      render={(props) => (
+                        <button {...props} title="Set category" />
+                      )}
                       size="sm"
-                      title="Set category"
-                      variant="flat"
+                      variant="tertiary"
                     >
                       <TiPlus size="1em" />
                     </Button>
@@ -262,16 +258,16 @@ export default function TransactionCellSplitCategoryButton({
             </div>
             <div className="text-end">
               <Button
-                color="primary"
                 isDisabled={isNaN(split.rest) || isMutationInFlight}
                 onPress={() => onSave("null")}
+                variant="primary"
               >
                 Save
               </Button>
             </div>
           </div>
-        )}
-      </PopoverContent>
+        </Popover.Dialog>
+      </Popover.Content>
     </Popover>
   );
 }

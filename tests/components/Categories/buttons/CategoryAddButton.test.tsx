@@ -21,7 +21,7 @@ jest.mock("@/lib/usePubSub", () => ({
   usePubSub: jest.fn(),
 }));
 
-// Mock NextUI components
+// Mock HeroUI components
 
 import { usePubSub } from "@/lib/usePubSub";
 import { useMutation } from "react-relay";

@@ -40,7 +40,7 @@ jest.mock("@/lib/usePubSub", () => ({
   }),
 }));
 
-// Mock NextUI simplified
+// Mock HeroUI simplified
 
 // Mock react-icons
 jest.mock("react-icons/ti", () => ({

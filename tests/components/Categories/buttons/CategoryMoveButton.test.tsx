@@ -54,7 +54,7 @@ jest.mock("@/components/Categories/CategoryAutocomplete", () => {
   };
 });
 
-// Mock NextUI components
+// Mock HeroUI components
 
 import { usePubSub } from "@/lib/usePubSub";
 import { useFragment, useMutation } from "react-relay";

@@ -2,15 +2,16 @@
 
 import {
   Accordion,
-  AccordionItem,
   Badge,
   Checkbox,
   CheckboxGroup,
   Chip,
-  Divider,
+  CloseButton,
+  Key,
   Radio,
   RadioGroup,
-} from "@nextui-org/react";
+  Separator,
+} from "@heroui/react";
 import { Dispatch, useCallback, useMemo, useState } from "react";
 import { graphql, useFragment } from "react-relay";
 
@@ -117,16 +118,14 @@ export default function FiltersMonths({
     [months, yearMode],
   );
 
-  const [selectedKeys, setSelectedKeys] = useState<string[]>([
-    [...years.keys()][0]?.toString(),
-  ]);
-  const onSelectionChange = useCallback((keys: "all" | Set<React.Key>) => {
-    if (keys instanceof Set) {
-      setSelectedKeys([...keys.values()].map((k) => k.toString()));
-    }
-
-    return keys;
-  }, []);
+  const [expandedKeys, setExpandedKeys] = useState<Set<Key>>(() => {
+    const firstYear = [...years.keys()][0];
+    return new Set(firstYear == undefined ? [] : [firstYear.toString()]);
+  });
+  const onExpandedChange = useCallback(
+    (keys: Set<Key>) => setExpandedKeys(keys),
+    [],
+  );
 
   const onSetYearMode = useCallback(
     (value: string) => setYearMode(value as YearMode),
@@ -144,18 +143,16 @@ export default function FiltersMonths({
       <RadioGroup
         aria-label="Year mode"
         className="py-6"
-        onValueChange={onSetYearMode}
+        onChange={onSetYearMode}
         orientation="horizontal"
         value={yearMode}
       >
-        <Radio value={YearMode.CALENDAR}>Calendar year</Radio>
-        <Radio value={YearMode.TAX}>Tax year</Radio>
+        <ModeRadio value={YearMode.CALENDAR}>Calendar year</ModeRadio>
+        <ModeRadio value={YearMode.TAX}>Tax year</ModeRadio>
       </RadioGroup>
       <Accordion
-        onSelectionChange={onSelectionChange}
-        selectedKeys={selectedKeys}
-        selectionBehavior="replace"
-        selectionMode="single"
+        expandedKeys={expandedKeys}
+        onExpandedChange={onExpandedChange}
       >
         {[...years.entries()]
           .sort()
@@ -167,55 +164,66 @@ export default function FiltersMonths({
             );
 
             return (
-              <AccordionItem
-                aria-label={yearNumber.toString()}
-                classNames={{
-                  subtitle: "text-right",
-                  title: "flex w-full justify-between",
-                }}
+              <Accordion.Item
+                id={yearNumber.toString()}
                 key={yearNumber.toString()}
-                subtitle={
-                  year.income !== 0 && year.outcome !== 0 ? (
-                    <Balance income={year.income} outcome={year.outcome} />
-                  ) : null
-                }
-                title={
-                  <>
-                    <Badge
-                      color={
-                        selectedState === YearSelectedMonthsState.ALL
-                          ? "primary"
-                          : "default"
-                      }
-                      content={selectedCount}
-                      isInvisible={
-                        selectedState === YearSelectedMonthsState.NONE
-                      }
-                      size="sm"
-                      variant="flat"
-                    >
-                      <span className="text-2xl">
-                        {getYearName(yearNumber, yearMode)}
-                      </span>
-                    </Badge>
-                    <AmountValue
-                      amount={(year.income * 100 + year.outcome * 100) / 100}
-                      currency={DEFAULT_CURRENCY}
-                      round
-                      size={Size.Big}
-                    />
-                  </>
-                }
               >
-                <YearComponent
-                  dispatch={dispatch}
-                  filterMonthsState={filterMonthsState}
-                  key={yearNumber}
-                  year={year}
-                  yearMode={yearMode}
-                  yearNumber={yearNumber}
-                />
-              </AccordionItem>
+                <Accordion.Heading>
+                  <Accordion.Trigger aria-label={yearNumber.toString()}>
+                    <div className="flex w-full flex-col">
+                      <div className="flex w-full justify-between">
+                        <Badge.Anchor>
+                          <span className="text-2xl">
+                            {getYearName(yearNumber, yearMode)}
+                          </span>
+                          {selectedState !== YearSelectedMonthsState.NONE && (
+                            <Badge
+                              color={
+                                selectedState === YearSelectedMonthsState.ALL
+                                  ? "accent"
+                                  : "default"
+                              }
+                              size="sm"
+                              variant="soft"
+                            >
+                              {selectedCount}
+                            </Badge>
+                          )}
+                        </Badge.Anchor>
+                        <AmountValue
+                          amount={
+                            (year.income * 100 + year.outcome * 100) / 100
+                          }
+                          currency={DEFAULT_CURRENCY}
+                          round
+                          size={Size.Big}
+                        />
+                      </div>
+                      {year.income !== 0 && year.outcome !== 0 ? (
+                        <div className="text-right">
+                          <Balance
+                            income={year.income}
+                            outcome={year.outcome}
+                          />
+                        </div>
+                      ) : null}
+                    </div>
+                    <Accordion.Indicator />
+                  </Accordion.Trigger>
+                </Accordion.Heading>
+                <Accordion.Panel>
+                  <Accordion.Body>
+                    <YearComponent
+                      dispatch={dispatch}
+                      filterMonthsState={filterMonthsState}
+                      key={yearNumber}
+                      year={year}
+                      yearMode={yearMode}
+                      yearNumber={yearNumber}
+                    />
+                  </Accordion.Body>
+                </Accordion.Panel>
+              </Accordion.Item>
             );
           })}
       </Accordion>
@@ -274,20 +282,23 @@ function ChipsComponent({
             return null;
           case YearSelectedMonthsState.ALL:
             return (
-              <Chip
-                color="primary"
-                key={yearNumber}
-                onClose={() => onRemoveYear(year)}
-                variant="flat"
-              >
+              <Chip color="accent" key={yearNumber} variant="tertiary">
                 {getYearName(yearNumber, yearMode)}
+                <CloseButton
+                  aria-label={`Remove ${getYearName(yearNumber, yearMode)}`}
+                  onPress={() => onRemoveYear(year)}
+                />
               </Chip>
             );
           case YearSelectedMonthsState.INDETERMINATE:
             return year.months.map(({ id, month }) =>
               filterMonthsState.includes(id) ? (
-                <Chip key={id} onClose={() => onRemoveMonth(id)} variant="flat">
+                <Chip key={id} variant="tertiary">
                   {monthNames.get(month)} {yearNumber}
+                  <CloseButton
+                    aria-label={`Remove ${monthNames.get(month)} ${yearNumber}`}
+                    onPress={() => onRemoveMonth(id)}
+                  />
                 </Chip>
               ) : null,
             );
@@ -367,61 +378,70 @@ function YearComponent({
       {year.months.length > 1 ? (
         <>
           <Checkbox
-            className="m-0 mt-1 min-w-[100%] flex-none cursor-pointer gap-4 p-4 hover:bg-content2"
+            className="m-0 mt-1 min-w-[100%] flex-none cursor-pointer gap-4 p-4 hover:bg-default"
             isIndeterminate={
               yearSelection === YearSelectedMonthsState.INDETERMINATE
             }
             isSelected={yearSelection === YearSelectedMonthsState.ALL}
             key={yearNumber}
-            onValueChange={toggleSelectedYear}
+            onChange={toggleSelectedYear}
             value={yearNumber.toString()}
           >
-            All months
+            <Checkbox.Content>
+              <Checkbox.Control>
+                <Checkbox.Indicator />
+              </Checkbox.Control>
+              All months
+            </Checkbox.Content>
           </Checkbox>
-          <Divider />
+          <Separator />
         </>
       ) : null}
 
       <CheckboxGroup
         aria-label="Filter by month"
-        onValueChange={setSelected}
+        onChange={setSelected}
         value={filterMonthsState}
       >
         {year.months.map(({ id, income, month, outcome, year: monthYear }) => (
           <Checkbox
-            classNames={{
-              base: "m-0 mt-1 min-w-[100%] flex-none cursor-pointer gap-4 rounded-lg border-2 border-white p-4 hover:bg-content2 data-[selected=true]:border-primary",
-              label: "w-full",
-            }}
+            className="m-0 mt-1 min-w-[100%] flex-none cursor-pointer gap-4 rounded-lg border-2 border-white p-4 hover:bg-default data-[selected=true]:border-accent"
             key={id}
             value={id}
           >
-            <div className="flex justify-between text-xl">
-              {monthNames.get(month)}
-              <AmountValue
-                amount={(income * 100 + outcome * 100) / 100}
-                currency={DEFAULT_CURRENCY}
-                round
-                size={Size.Big}
-              />
-            </div>
-
-            <div className="flex flex-row-reverse justify-between text-xl">
-              <div>
-                <Balance income={income} outcome={outcome} />
-              </div>
-              {yearMode === YearMode.TAX ? (
-                <div
-                  className={`text-medium ${
-                    monthYear === yearNumber
-                      ? "text-default-500"
-                      : "text-default-300"
-                  }`}
-                >
-                  {monthYear}
+            <Checkbox.Content className="w-full">
+              <Checkbox.Control>
+                <Checkbox.Indicator />
+              </Checkbox.Control>
+              <div className="w-full">
+                <div className="flex justify-between text-xl">
+                  {monthNames.get(month)}
+                  <AmountValue
+                    amount={(income * 100 + outcome * 100) / 100}
+                    currency={DEFAULT_CURRENCY}
+                    round
+                    size={Size.Big}
+                  />
                 </div>
-              ) : null}
-            </div>
+
+                <div className="flex flex-row-reverse justify-between text-xl">
+                  <div>
+                    <Balance income={income} outcome={outcome} />
+                  </div>
+                  {yearMode === YearMode.TAX ? (
+                    <div
+                      className={`text-base ${
+                        monthYear === yearNumber
+                          ? "text-muted"
+                          : "text-muted/50"
+                      }`}
+                    >
+                      {monthYear}
+                    </div>
+                  ) : null}
+                </div>
+              </div>
+            </Checkbox.Content>
           </Checkbox>
         ))}
       </CheckboxGroup>
@@ -447,5 +467,18 @@ function Balance({ income, outcome }: { income: number; outcome: number }) {
         size={Size.Small}
       />
     </>
+  );
+}
+
+function ModeRadio({ children, value }: { children: string; value: string }) {
+  return (
+    <Radio value={value}>
+      <Radio.Content>
+        <Radio.Control>
+          <Radio.Indicator />
+        </Radio.Control>
+        {children}
+      </Radio.Content>
+    </Radio>
   );
 }

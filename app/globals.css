@@ -1,3 +1,25 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+@import "@heroui/styles";
+
+/* Keep the NextUI v2 look where the HeroUI v3 defaults differ. */
+@layer base {
+  :root {
+    /* v3 draws checkboxes, radios and inputs with no border by default. */
+    --field-border-width: 1px;
+    --field-border: var(--border-secondary);
+  }
+}
+
+/* Flat icon buttons (set category, split, category actions) had blue icons. */
+.button--tertiary.button--icon-only {
+  color: var(--accent);
+}
+
+/* The filters sidebar was a shadowed card with visible separators. */
+.accordion--surface {
+  @apply shadow-md;
+}
+
+.accordion--surface .accordion__item::after {
+  @apply bg-separator-tertiary;
+}

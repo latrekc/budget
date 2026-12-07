@@ -2,7 +2,7 @@ import { Dispatch, useCallback } from "react";
 
 import CurrencyIcon from "@/components/CurrencyIcon";
 import { Currency } from "@/lib/types";
-import { Button, ButtonGroup } from "@nextui-org/react";
+import { Button, ButtonGroup } from "@heroui/react";
 import {
   FiltersReducerAction,
   FiltersReducerActionType,
@@ -26,18 +26,18 @@ export default function CurrencyFilter({
   );
 
   return (
-    <ButtonGroup color="primary" size="sm" variant="solid">
+    <ButtonGroup size="sm" variant="primary">
       {Object.entries(Currency).map(([id, label]) => (
         <Button
           data-testid="currency-button"
           isIconOnly
           key={id}
           onPress={() => onToggleCurrency(label)}
-          title={label}
+          aria-label={label}
           variant={
             filters.currencies === null || filters.currencies.includes(label)
-              ? "solid"
-              : "flat"
+              ? "primary"
+              : "tertiary"
           }
         >
           <CurrencyIcon currency={label} />

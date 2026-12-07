@@ -1,4 +1,4 @@
-import { Switch } from "@nextui-org/react";
+import { Label, Switch } from "@heroui/react";
 import { Dispatch, useCallback } from "react";
 
 import {
@@ -22,10 +22,15 @@ export default function IncomeFilter({
   return (
     <Switch
       isSelected={filters.onlyIncome}
-      onValueChange={onOnlyIncomeToggle}
+      onChange={onOnlyIncomeToggle}
       size="sm"
     >
-      Only income
+      <Switch.Content>
+        <Switch.Control>
+          <Switch.Thumb />
+        </Switch.Control>
+        <Label>Only income</Label>
+      </Switch.Content>
     </Switch>
   );
 }

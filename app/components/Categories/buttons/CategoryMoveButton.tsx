@@ -1,12 +1,5 @@
 import { usePubSub } from "@/lib/usePubSub";
-import {
-  Button,
-  ButtonGroup,
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-  Spacer,
-} from "@nextui-org/react";
+import { Button, ButtonGroup, Popover } from "@heroui/react";
 import { useCallback, useMemo, useState } from "react";
 import { MdMoveDown } from "react-icons/md";
 import { graphql, useFragment, useMutation } from "react-relay";
@@ -153,56 +146,46 @@ export default function CategoryMoveButton({
     [commitMoveMutation, id, name, onOpenChange, publish],
   );
 
+  const label =
+    parentCategory != null ? "Move subcategory to" : "Move category to";
+
   return (
-    <Popover
-      backdrop="opaque"
-      isOpen={isOpen}
-      onOpenChange={onOpenChange}
-      showArrow
-    >
-      <PopoverTrigger>
-        <Button
-          aria-label="Move category"
-          isIconOnly
-          size="sm"
-          title="Move category"
-          variant="flat"
-        >
-          <MdMoveDown size="2em" />
-        </Button>
-      </PopoverTrigger>
-      <PopoverContent className="w-[320px]">
-        {() => (
+    <Popover isOpen={isOpen} onOpenChange={onOpenChange}>
+      <Button
+        aria-label="Move category"
+        isIconOnly
+        render={(props) => <button {...props} title="Move category" />}
+        size="sm"
+        variant="tertiary"
+      >
+        <MdMoveDown size="2em" />
+      </Button>
+      <Popover.Content className="w-[320px]">
+        <Popover.Arrow />
+        <Popover.Dialog aria-label={label}>
           <div className="w-full p-4">
             {parentCategory !== null ? (
-              <ButtonGroup>
+              <ButtonGroup className="mb-1">
                 <Button
-                  color="danger"
                   isDisabled={isMoveMutationInFlight}
                   onPress={onMoveToRoot}
+                  variant="danger"
                 >
                   Move to the root
                 </Button>
               </ButtonGroup>
             ) : null}
-
-            <Spacer />
-
             <CategoryAutocomplete
               categories={categories}
               error={error}
               filterCallback={filterCallback}
               isDisabled={isMoveMutationInFlight}
-              label={
-                parentCategory != null
-                  ? "Move subcategory to"
-                  : "Move category to"
-              }
+              label={label}
               onSelect={onSelect}
             />
           </div>
-        )}
-      </PopoverContent>
+        </Popover.Dialog>
+      </Popover.Content>
     </Popover>
   );
 }

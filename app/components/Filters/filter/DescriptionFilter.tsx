@@ -1,4 +1,4 @@
-import { Input } from "@nextui-org/react";
+import { CloseButton, InputGroup, Label, TextField } from "@heroui/react";
 import { Dispatch, useCallback, useEffect, useState } from "react";
 import { useDebounceValue } from "usehooks-ts";
 
@@ -28,13 +28,23 @@ export default function DescriptionFilter({
   }, [debouncedSearch, dispatch]);
 
   return (
-    <Input
+    <TextField
       className="mr-6 w-auto grow"
-      isClearable
-      label="Search by description"
-      labelPlacement="outside"
-      onValueChange={onSearch}
+      onChange={onSearch}
       value={searchValue}
-    />
+    >
+      <Label>Search by description</Label>
+      <InputGroup>
+        <InputGroup.Input />
+        {searchValue.length > 0 && (
+          <InputGroup.Suffix>
+            <CloseButton
+              aria-label="Clear search"
+              onPress={() => onSearch("")}
+            />
+          </InputGroup.Suffix>
+        )}
+      </InputGroup>
+    </TextField>
   );
 }

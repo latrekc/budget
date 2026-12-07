@@ -1,6 +1,13 @@
 import { PubSubChannels } from "@/lib/types";
 import { usePubSub } from "@/lib/usePubSub";
-import { CheckboxGroup, Input, Radio, RadioGroup } from "@nextui-org/react";
+import {
+  CheckboxGroup,
+  Input,
+  Label,
+  Radio,
+  RadioGroup,
+  TextField,
+} from "@heroui/react";
 import {
   Dispatch,
   createContext,
@@ -230,27 +237,26 @@ export default function FiltersCategories({
           </div>
         )}
 
-        <Input
-          label="Filter by name"
-          onValueChange={setFilterName}
-          value={filterName}
-        />
+        <TextField onChange={setFilterName} value={filterName}>
+          <Label>Filter by name</Label>
+          <Input />
+        </TextField>
 
         <RadioGroup
           aria-label="Category mode"
           className="py-6"
-          onValueChange={onSetCategoryMode}
+          onChange={onSetCategoryMode}
           orientation="horizontal"
           value={categoryMode}
         >
-          <Radio value={CategoryMode.EDIT}>Edit</Radio>
-          <Radio value={CategoryMode.SELECT}>Select</Radio>
-          <Radio value={CategoryMode.IGNORE}>Ignore</Radio>
+          <ModeRadio value={CategoryMode.EDIT}>Edit</ModeRadio>
+          <ModeRadio value={CategoryMode.SELECT}>Select</ModeRadio>
+          <ModeRadio value={CategoryMode.IGNORE}>Ignore</ModeRadio>
         </RadioGroup>
 
         <CheckboxGroup
           aria-label="Filter by category"
-          onValueChange={setSelected}
+          onChange={setSelected}
           value={value}
         >
           {filteredCategories
@@ -271,5 +277,18 @@ export default function FiltersCategories({
         )}
       </div>
     </CategoriesContext.Provider>
+  );
+}
+
+function ModeRadio({ children, value }: { children: string; value: string }) {
+  return (
+    <Radio value={value}>
+      <Radio.Content>
+        <Radio.Control>
+          <Radio.Indicator />
+        </Radio.Control>
+        {children}
+      </Radio.Content>
+    </Radio>
   );
 }

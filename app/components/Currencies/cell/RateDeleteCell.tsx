@@ -1,13 +1,6 @@
 import { PubSubChannels } from "@/lib/types";
 import { usePubSub } from "@/lib/usePubSub";
-import {
-  Button,
-  ButtonGroup,
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-  Spacer,
-} from "@nextui-org/react";
+import { Button, ButtonGroup, Popover } from "@heroui/react";
 import { format } from "date-format-parse";
 import { useCallback } from "react";
 import { TiDelete } from "react-icons/ti";
@@ -61,40 +54,31 @@ export default function RateDeleteCell({
   }, [commitDeleteMutation, id, publish]);
 
   return (
-    <Popover backdrop="opaque" showArrow>
-      <PopoverTrigger>
-        <Button
-          aria-label="Remove rate"
-          color="danger"
-          isIconOnly
-          size="sm"
-          variant="solid"
-        >
-          <TiDelete color="white" size="2em" />
-        </Button>
-      </PopoverTrigger>
-      <PopoverContent className="w-[320px]">
-        {() => (
+    <Popover>
+      <Button aria-label="Remove rate" isIconOnly size="sm" variant="danger">
+        <TiDelete color="white" size="2em" />
+      </Button>
+      <Popover.Content className="w-[320px]">
+        <Popover.Arrow />
+        <Popover.Dialog aria-label="Remove rate">
           <div className="w-full p-4">
-            <p className="text-small text-foreground">
+            <p className="text-sm text-foreground">
               Are sure you want to remove exchange rate between {base} and{" "}
               {target} on {format(date, "D MMMM YYYY, dddd")}?
             </p>
 
-            <Spacer />
-
-            <ButtonGroup>
+            <ButtonGroup className="mt-1">
               <Button
-                color="danger"
                 isDisabled={isDeleteMutationInFlight}
                 onPress={onDelete}
+                variant="danger"
               >
                 Yes, remove
               </Button>
             </ButtonGroup>
           </div>
-        )}
-      </PopoverContent>
+        </Popover.Dialog>
+      </Popover.Content>
     </Popover>
   );
 }

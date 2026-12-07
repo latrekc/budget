@@ -1,9 +1,12 @@
 import FiltersCategories from "@/components/Filters/FiltersCategories";
-import { initialState } from "@/components/Filters/FiltersReducer";
+import {
+  FiltersReducerActionType,
+  initialState,
+} from "@/components/Filters/FiltersReducer";
 import { FiltersCategories$key } from "@/components/Filters/__generated__/FiltersCategories.graphql";
 import { FiltersCategories_Categories$key } from "@/components/Filters/__generated__/FiltersCategories_Categories.graphql";
 import "@testing-library/jest-dom";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { asFragment } from "../../utils/fragment";
 
 type MockProps = Record<string, unknown>;
@@ -31,12 +34,21 @@ jest.mock("@/lib/usePubSub", () => ({
   }),
 }));
 
+// The real Category renders a HeroUI Checkbox (via CategoryContent) whose value
+// is the category id, so the mock does the same to exercise the CheckboxGroup.
 jest.mock("@/components/Categories/Category", () => (props: MockProps) => {
   const React = jest.requireActual("react") as typeof import("react");
+  const { Checkbox } = jest.requireMock("@heroui/react") as {
+    Checkbox: React.ComponentType<{
+      children?: React.ReactNode;
+      "data-testid"?: string;
+      value?: string;
+    }>;
+  };
   const { category } = props as { category?: { id?: string; name?: string } };
   return React.createElement(
-    "div",
-    { "data-testid": "category-item", "data-id": category?.id },
+    Checkbox,
+    { "data-testid": "category-item", value: category?.id },
     category?.name || "Category",
   );
 });
@@ -124,35 +136,44 @@ describe("FiltersCategories", () => {
     expect(items).toHaveLength(2);
   });
 
+  const threeCategories: unknown[] = [
+    { id: "1", name: "Food", parentCategory: null, subCategories: [] },
+    { id: "2", name: "Travel", parentCategory: null, subCategories: [] },
+    { id: "3", name: "Bills", parentCategory: null, subCategories: [] },
+  ];
+
   it("CategoryMode SELECT renders CheckboxGroup value filters.categories and dispatches SetCategories on change", () => {
-    const cats: unknown[] = [
-      { id: "1", name: "Food", parentCategory: null, subCategories: [] },
-    ];
     const filters = { ...initialState, categories: ["1"] };
-    renderComponent(cats, filters);
+    renderComponent(threeCategories, filters);
+    expect(screen.getByRole("radio", { name: "Select" })).toBeChecked();
     const group = screen.getByTestId("checkbox-group");
     expect(group.getAttribute("data-value")).toContain("1");
-    fireEvent.click(group);
-    expect(mockDispatch).toHaveBeenCalled();
+    const items = screen.getAllByTestId("category-item");
+    expect(items[0]).toHaveAttribute("data-selected", "true");
+    fireEvent.click(within(items[1]).getByRole("checkbox"));
+    expect(mockDispatch).toHaveBeenLastCalledWith({
+      payload: ["1", "2"],
+      type: FiltersReducerActionType.SetCategories,
+    });
   });
 
   it("CategoryMode IGNORE dispatches SetIgnoreCategories", () => {
-    const cats: unknown[] = [
-      { id: "1", name: "Food", parentCategory: null, subCategories: [] },
-    ];
-    renderComponent(cats);
-    fireEvent.click(screen.getByTestId("set-ignore"));
-    const group = screen.getByTestId("checkbox-group");
-    fireEvent.click(group);
-    expect(mockDispatch).toHaveBeenCalledWith(
-      expect.objectContaining({ type: expect.any(Number) }),
-    );
+    renderComponent(threeCategories);
+    fireEvent.click(screen.getByRole("radio", { name: "Ignore" }));
+    expect(screen.getByRole("radio", { name: "Ignore" })).toBeChecked();
+    const items = screen.getAllByTestId("category-item");
+    fireEvent.click(within(items[0]).getByRole("checkbox"));
+    expect(mockDispatch).toHaveBeenLastCalledWith({
+      payload: ["1"],
+      type: FiltersReducerActionType.SetIgnoreCategories,
+    });
   });
 
   it("CategoryMode EDIT shows CategoryAddButton", () => {
     const cats: unknown[] = [];
     renderComponent(cats);
-    fireEvent.click(screen.getByTestId("set-edit"));
+    expect(screen.queryByTestId("add-button")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("radio", { name: "Edit" }));
     expect(screen.getByTestId("add-button")).toBeInTheDocument();
   });
 
@@ -160,12 +181,24 @@ describe("FiltersCategories", () => {
     const cats: unknown[] = [
       { id: "1", name: "Food", parentCategory: null, subCategories: [] },
       { id: "2", name: "Travel", parentCategory: null, subCategories: [] },
+      {
+        id: "3",
+        name: "Home",
+        parentCategory: null,
+        subCategories: [
+          { name: "Groceries", subCategories: [{ name: "FOOD court" }] },
+        ],
+      },
     ];
     renderComponent(cats);
-    const input = screen.getByTestId("filter-input");
+    expect(screen.getAllByTestId("category-item")).toHaveLength(3);
+    const input = screen.getByRole("textbox", { name: "Filter by name" });
     fireEvent.change(input, { target: { value: "food" } });
-    // After filter, component filters in memo; our mock still returns 2 items because filtering is internal but we can't easily test without real component logic mock. We assert input value changed via DOM.
     expect(input).toHaveValue("food");
+    // "Food" matches by name, "Home" by its sub-sub-category.
+    expect(
+      screen.getAllByTestId("category-item").map((el) => el.textContent),
+    ).toEqual(["Food", "Home"]);
   });
 
   it("PubSub Categories triggers refetch network-only", () => {
