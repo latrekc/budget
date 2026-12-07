@@ -24,7 +24,7 @@ jest.mock("@/lib/usePubSub", () => ({
   usePubSub: jest.fn(),
 }));
 
-// Mock NextUI components
+// Mock HeroUI components
 
 import { usePubSub } from "@/lib/usePubSub";
 import { useFragment, useMutation } from "react-relay";
@@ -107,7 +107,7 @@ describe("CategoryEditButton", () => {
       />,
     );
 
-    expect(screen.getByPlaceholderText("Edit subcategory")).toBeInTheDocument();
+    expect(screen.getByText("Edit subcategory")).toBeInTheDocument();
   });
 
   it("renders input with 'Edit category' label when no parent", () => {
@@ -126,7 +126,7 @@ describe("CategoryEditButton", () => {
       />,
     );
 
-    expect(screen.getByPlaceholderText("Edit category")).toBeInTheDocument();
+    expect(screen.getByText("Edit category")).toBeInTheDocument();
   });
 
   it("updates input value on change", () => {
@@ -158,7 +158,7 @@ describe("CategoryEditButton", () => {
     const input = screen.getByTestId("input");
     fireEvent.change(input, { target: { value: "Updated Food" } });
 
-    expect(input).toHaveAttribute("data-variant");
+    expect(input).toHaveAttribute("data-variant", "primary");
   });
 
   it("uses flat variant when value matches original", () => {
@@ -172,7 +172,7 @@ describe("CategoryEditButton", () => {
     );
 
     const input = screen.getByTestId("input");
-    expect(input).toHaveAttribute("data-variant");
+    expect(input).toHaveAttribute("data-variant", "secondary");
   });
 
   it("uses secondary variant when value is empty", () => {
@@ -188,7 +188,7 @@ describe("CategoryEditButton", () => {
     const input = screen.getByTestId("input");
     fireEvent.change(input, { target: { value: "" } });
 
-    expect(input).toHaveAttribute("data-variant");
+    expect(input).toHaveAttribute("data-variant", "secondary");
   });
 
   it("submits form with updated name", async () => {

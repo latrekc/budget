@@ -2,17 +2,8 @@
 
 import { Currency, DEFAULT_CURRENCY, PubSubChannels } from "@/lib/types";
 import { usePubSub } from "@/lib/usePubSub";
-import {
-  Spinner,
-  Table,
-  TableBody,
-  TableCell,
-  TableColumn,
-  TableHeader,
-  TableRow,
-} from "@nextui-org/react";
-import { useInfiniteScroll } from "@nextui-org/use-infinite-scroll";
-import { RefObject, useCallback, useEffect, useMemo } from "react";
+import { Spinner, Table } from "@heroui/react";
+import { useCallback, useEffect, useMemo } from "react";
 import { graphql, useFragment, usePaginationFragment } from "react-relay";
 import { RateClaimsTable$key } from "./__generated__/RateClaimsTable.graphql";
 import { RateClaimsTable_RenderCell$key } from "./__generated__/RateClaimsTable_RenderCell.graphql";
@@ -67,11 +58,6 @@ export default function RateClaimsTable({
     }
   }, [hasNext, isLoadingNext, loadNext]);
 
-  const [loaderRef, scrollerRef] = useInfiniteScroll({
-    hasMore: hasNext,
-    onLoadMore: loadMore,
-  });
-
   const { subscribe } = usePubSub();
 
   useEffect(() => {
@@ -82,7 +68,8 @@ export default function RateClaimsTable({
 
   const columns = useMemo(
     () =>
-      Object.values(Colunms).map((column) => ({
+      Object.entries(Colunms).map(([id, column]) => ({
+        id,
         key: column,
         label: column,
       })),
@@ -102,62 +89,63 @@ export default function RateClaimsTable({
   const items = useMemo(() => claims?.edges ?? [], [claims?.edges]);
 
   return (
-    <Table
-      aria-label="Rates"
-      baseRef={scrollerRef}
-      bottomContent={
-        <div
-          className="flex w-full justify-center"
-          data-is-loading={isLoadingNext ? "true" : "false"}
-          data-testid="table-load-more"
-          onClick={loadMore}
-          ref={loaderRef as RefObject<HTMLDivElement>}
-        >
-          {isLoadingNext ? <Spinner color="default" /> : null}
-        </div>
-      }
-      classNames={{
-        wrapper: "max-h-[720px] overflow-y-auto",
-      }}
-      isHeaderSticky
-      radius="none"
-      shadow="none"
-      topContent={
-        <h2>
-          Claims for currency rates for {currency} to {DEFAULT_CURRENCY}
-        </h2>
-      }
-    >
-      <TableHeader columns={columns}>
-        {(column) => (
-          <TableColumn
-            className={cellAlign(column.key as Colunms)}
-            key={column.key}
-          >
-            {column.label}
-          </TableColumn>
-        )}
-      </TableHeader>
+    <Table variant="secondary">
+      <h2>
+        Claims for currency rates for {currency} to {DEFAULT_CURRENCY}
+      </h2>
+      <Table.ScrollContainer className="max-h-[720px] overflow-y-auto">
+        <Table.Content aria-label="Rates">
+          <Table.Header className="sticky top-0 z-10">
+            <Table.Collection items={columns}>
+              {(column) => (
+                <Table.Column
+                  className={cellAlign(column.key)}
+                  id={column.id}
+                  isRowHeader={column.key === Colunms.Date}
+                >
+                  {column.label}
+                </Table.Column>
+              )}
+            </Table.Collection>
+          </Table.Header>
 
-      <TableBody emptyContent="No records" items={items}>
-        {(item) => (
-          <TableRow
-            className={"bg-white hover:bg-stone-100"}
-            key={item?.node?.id}
-          >
-            {(columnKey) => (
-              <TableCell className={cellAlign(columnKey as Colunms)}>
-                {item?.node == null ? null : (
-                  <RenderCell
-                    claim={item.node}
-                    columnKey={columnKey as Colunms}
-                  />
-                )}
-              </TableCell>
-            )}
-          </TableRow>
-        )}
-      </TableBody>
+          <Table.Body renderEmptyState={() => "No records"}>
+            <Table.Collection items={items}>
+              {(item) => (
+                <Table.Row
+                  className={"bg-white hover:bg-stone-100"}
+                  id={item?.node?.id ?? undefined}
+                >
+                  <Table.Collection items={columns}>
+                    {(column) => (
+                      <Table.Cell className={cellAlign(column.key)}>
+                        {item?.node == null ? null : (
+                          <RenderCell
+                            claim={item.node}
+                            columnKey={column.key}
+                          />
+                        )}
+                      </Table.Cell>
+                    )}
+                  </Table.Collection>
+                </Table.Row>
+              )}
+            </Table.Collection>
+            {hasNext || isLoadingNext ? (
+              <Table.LoadMore
+                data-is-loading={isLoadingNext ? "true" : "false"}
+                data-testid="table-load-more"
+                isLoading={isLoadingNext}
+                onLoadMore={loadMore}
+              >
+                <Table.LoadMoreContent className="flex w-full justify-center">
+                  <Spinner color="current" />
+                </Table.LoadMoreContent>
+              </Table.LoadMore>
+            ) : null}
+          </Table.Body>
+        </Table.Content>
+      </Table.ScrollContainer>
     </Table>
   );
 }

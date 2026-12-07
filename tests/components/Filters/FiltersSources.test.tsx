@@ -1,8 +1,11 @@
-import { initialState } from "@/components/Filters/FiltersReducer";
+import {
+  FiltersReducerActionType,
+  initialState,
+} from "@/components/Filters/FiltersReducer";
 import FiltersSources from "@/components/Filters/FiltersSources";
 import { FiltersSources$key } from "@/components/Filters/__generated__/FiltersSources.graphql";
 import "@testing-library/jest-dom";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import React from "react";
 import { asFragment } from "../../utils/fragment";
 
@@ -86,13 +89,43 @@ describe("FiltersSources", () => {
     const sources = [
       { source: "Barclays", income: 0, outcome: 0 },
       { source: "HSBC", income: 0, outcome: 0 },
+      { source: "Monzo", income: 0, outcome: 0 },
     ];
     const filters = { ...initialState, sources: ["Barclays"] };
     renderSources(sources, filters);
     const group = screen.getByTestId("checkbox-group");
     expect(group.getAttribute("data-value")).toContain("Barclays");
-    fireEvent.click(group);
-    expect(mockDispatch).toHaveBeenCalled();
+    const items = screen.getAllByTestId("source-item");
+    expect(items[0]).toHaveAttribute("data-selected", "true");
+    expect(items[1]).toHaveAttribute("data-selected", "false");
+
+    // Selecting another source adds it to the filter.
+    fireEvent.click(within(items[1]).getByRole("checkbox"));
+    expect(mockDispatch).toHaveBeenLastCalledWith({
+      payload: ["Barclays", "HSBC"],
+      type: FiltersReducerActionType.SetSources,
+    });
+
+    // Deselecting the only selected source clears the filter.
+    fireEvent.click(within(items[0]).getByRole("checkbox"));
+    expect(mockDispatch).toHaveBeenLastCalledWith({
+      payload: null,
+      type: FiltersReducerActionType.SetSources,
+    });
+  });
+
+  it("selecting every source clears the filter", () => {
+    const sources = [
+      { source: "Barclays", income: 0, outcome: 0 },
+      { source: "HSBC", income: 0, outcome: 0 },
+    ];
+    renderSources(sources, { ...initialState, sources: ["Barclays"] });
+    const items = screen.getAllByTestId("source-item");
+    fireEvent.click(within(items[1]).getByRole("checkbox"));
+    expect(mockDispatch).toHaveBeenLastCalledWith({
+      payload: null,
+      type: FiltersReducerActionType.SetSources,
+    });
   });
 
   it("Chips for selected with onRemove dispatches and asserts chip count 2", () => {
@@ -102,10 +135,14 @@ describe("FiltersSources", () => {
     ];
     const filters = { ...initialState, sources: ["Barclays", "HSBC"] };
     renderSources(sources, filters);
+    expect(screen.getAllByTestId("chip")).toHaveLength(2);
     const closeButtons = screen.getAllByTestId("close-button");
     expect(closeButtons).toHaveLength(2);
-    fireEvent.click(closeButtons[0]);
-    expect(mockDispatch).toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Remove Barclays" }));
+    expect(mockDispatch).toHaveBeenCalledWith({
+      payload: ["HSBC"],
+      type: FiltersReducerActionType.SetSources,
+    });
   });
 
   it("Each source row shows SourceImage name AmountValue income outcome and asserts image count 3", () => {

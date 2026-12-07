@@ -21,8 +21,6 @@ jest.mock("@/lib/usePubSub", () => ({
   usePubSub: jest.fn(),
 }));
 
-// Mock NextUI Autocomplete
-
 // Mock react-icons
 jest.mock("react-icons/ti", () => ({
   TiPlus: () => null,
@@ -93,10 +91,7 @@ describe("CategoryAutocomplete", () => {
       />,
     );
 
-    expect(screen.getByTestId("autocomplete")).toHaveAttribute(
-      "data-label",
-      "Select Category",
-    );
+    expect(screen.getByTestId("combobox")).toHaveTextContent("Select Category");
   });
 
   it("renders categories as items", () => {
@@ -159,7 +154,7 @@ describe("CategoryAutocomplete", () => {
       />,
     );
 
-    const input = screen.getByTestId("autocomplete-input");
+    const input = screen.getByTestId("input");
     fireEvent.change(input, { target: { value: "food" } });
 
     // Should show Food and Groceries (Groceries has parent Food)
@@ -184,7 +179,7 @@ describe("CategoryAutocomplete", () => {
       />,
     );
 
-    const input = screen.getByTestId("autocomplete-input");
+    const input = screen.getByTestId("input");
     fireEvent.change(input, { target: { value: "food" } });
 
     expect(screen.getByTestId("item-cat-2")).toBeInTheDocument();
@@ -222,7 +217,7 @@ describe("CategoryAutocomplete", () => {
       />,
     );
 
-    const input = screen.getByTestId("autocomplete-input");
+    const input = screen.getByTestId("input");
     fireEvent.change(input, { target: { value: "food" } });
 
     expect(screen.getByTestId("item-cat-1")).toBeInTheDocument();
@@ -244,7 +239,7 @@ describe("CategoryAutocomplete", () => {
       />,
     );
 
-    const input = screen.getByTestId("autocomplete-input");
+    const input = screen.getByTestId("input");
     fireEvent.change(input, { target: { value: "" } });
 
     expect(screen.getByTestId("item-cat-1")).toBeInTheDocument();
@@ -368,7 +363,7 @@ describe("CategoryAutocomplete", () => {
       />,
     );
 
-    const autocomplete = screen.getByTestId("autocomplete");
+    const autocomplete = screen.getByTestId("combobox");
     expect(autocomplete).toBeInTheDocument();
     expect(autocomplete).toHaveAttribute("data-disabled", "true");
   });
@@ -390,10 +385,10 @@ describe("CategoryAutocomplete", () => {
       />,
     );
 
-    const autocomplete = screen.getByTestId("autocomplete");
+    const autocomplete = screen.getByTestId("combobox");
     expect(autocomplete).toBeInTheDocument();
     expect(autocomplete).toHaveAttribute("data-invalid", "true");
-    expect(autocomplete).toHaveAttribute("data-error", "Test error");
+    expect(autocomplete).toHaveTextContent("Test error");
   });
 
   it("uses small size when isSmall is true", () => {
@@ -413,9 +408,9 @@ describe("CategoryAutocomplete", () => {
       />,
     );
 
-    const autocomplete = screen.getByTestId("autocomplete");
+    const autocomplete = screen.getByTestId("combobox");
     expect(autocomplete).toBeInTheDocument();
-    expect(autocomplete).toHaveAttribute("data-size", "sm");
+    expect(screen.getByTestId("input")).toHaveClass("h-8");
     expect(autocomplete).toHaveAttribute("data-fullwidth", "false");
   });
 
@@ -435,11 +430,11 @@ describe("CategoryAutocomplete", () => {
       />,
     );
 
-    expect(screen.getByTestId("autocomplete")).toBeInTheDocument();
+    expect(screen.getByTestId("combobox")).toBeInTheDocument();
     expect(screen.queryByTestId("item-cat-1")).not.toBeInTheDocument();
     expect(screen.queryByTestId("item-cat-2")).not.toBeInTheDocument();
     expect(screen.queryByTestId("item-cat-3")).not.toBeInTheDocument();
-    const itemsContainer = screen.getByTestId("autocomplete-items");
+    const itemsContainer = screen.getByTestId("listbox");
     expect(itemsContainer).toBeEmptyDOMElement();
   });
 

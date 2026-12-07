@@ -37,7 +37,7 @@ jest.mock("@/components/Categories/buttons/CategoryDeleteButton", () => {
   };
 });
 
-// Mock NextUI ButtonGroup
+// Mock HeroUI ButtonGroup
 
 import { useFragment } from "react-relay";
 

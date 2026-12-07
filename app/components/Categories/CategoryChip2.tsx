@@ -1,7 +1,6 @@
 import AmountValue, { Size } from "@/components/AmountValue";
-import { useButton } from "@nextui-org/react";
+import { Button } from "@heroui/react";
 import chroma from "chroma-js";
-import { useRef } from "react";
 
 import { BiHide } from "react-icons/bi";
 import { TiDelete } from "react-icons/ti";
@@ -117,7 +116,7 @@ function Chip({
           <BiHide />
         </span>
       )}
-      <span className="whitespace-nowrap px-2 text-small">{name}</span>
+      <span className="px-2 text-sm whitespace-nowrap">{name}</span>
       {amount != null && currency != null ? (
         <div className="rounded-full bg-white px-2">
           <AmountValue amount={amount} currency={currency} size={Size.Small} />
@@ -136,22 +135,17 @@ function DeleteButton({
   isDisabled?: boolean;
   onDelete: () => void;
 }) {
-  const ref = useRef(null);
-
-  const { getButtonProps } = useButton({
-    onPress: onDelete,
-    ref,
-  });
-
   return (
-    <button
-      ref={ref}
-      {...getButtonProps()}
-      className="p-0 pr-2 opacity-70 transition-opacity hover:opacity-100"
-      disabled={isDisabled}
-      title="Remove category"
+    <Button
+      className="h-auto w-auto min-w-0 rounded-none bg-transparent p-0 pr-2 opacity-70 transition-opacity hover:bg-transparent hover:opacity-100"
+      isDisabled={isDisabled}
+      isIconOnly
+      onPress={onDelete}
+      size="sm"
+      render={(props) => <button {...props} title="Remove category" />}
+      variant="ghost"
     >
       <TiDelete color="white" size="1.4em" />
-    </button>
+    </Button>
   );
 }

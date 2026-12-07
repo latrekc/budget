@@ -6,5 +6,5 @@ module.exports = {
     "prettier-plugin-organize-imports",
     "prettier-plugin-tailwindcss",
   ],
-  tailwindConfig: "./tailwind.config.js",
+  tailwindStylesheet: "./app/globals.css",
 };

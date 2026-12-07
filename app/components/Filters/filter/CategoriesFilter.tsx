@@ -1,11 +1,6 @@
 "use client";
 
-import {
-  Button,
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@nextui-org/react";
+import { Button, Popover } from "@heroui/react";
 import { useCallback, useMemo, useState } from "react";
 
 import { graphql, useFragment } from "react-relay";
@@ -57,26 +52,23 @@ export default function CategoriesFilter({
   return (
     <div className="inline-flex items-center justify-start gap-x-3">
       <Popover
-        backdrop="opaque"
         isOpen={isOpen}
         onOpenChange={(open) => setIsOpen(open && !isDisabled)}
-        showArrow
       >
-        <PopoverTrigger>
+        <Popover.Trigger>
           <Button
-            color="primary"
             data-testid="categories-button"
             isDisabled={isDisabled}
             size="sm"
-            title="Set category"
-            variant="flat"
+            variant="tertiary"
           >
             Set category
           </Button>
-        </PopoverTrigger>
+        </Popover.Trigger>
 
-        <PopoverContent className="w-[320px]">
-          {() => (
+        <Popover.Content className="w-[320px]">
+          <Popover.Dialog aria-label="Set category">
+            <Popover.Arrow />
             <div className="w-full p-4">
               <TransactionSetCategoryButton
                 categories={categories}
@@ -85,8 +77,8 @@ export default function CategoriesFilter({
                 transactions={transactions}
               />
             </div>
-          )}
-        </PopoverContent>
+          </Popover.Dialog>
+        </Popover.Content>
       </Popover>
     </div>
   );

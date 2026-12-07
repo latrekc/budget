@@ -1,9 +1,4 @@
-import {
-  Button,
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@nextui-org/react";
+import { Button, Popover } from "@heroui/react";
 import { useState } from "react";
 import { TiPlus } from "react-icons/ti";
 import { graphql, useFragment } from "react-relay";
@@ -41,28 +36,22 @@ export default function TransactionCellAddCategoryButton({
   );
 
   return (
-    <Popover
-      autoFocus={false}
-      backdrop="opaque"
-      isOpen={isOpen}
-      onClose={() => setIsOpen(false)}
-      showArrow
-    >
-      <PopoverTrigger onPress={() => setIsOpen(true)}>
-        <Button
-          className="p-0"
-          data-testid="add-button-trigger"
-          isIconOnly
-          size="sm"
-          title="Set category"
-          variant="flat"
-        >
-          <TiPlus size="1em" />
-        </Button>
-      </PopoverTrigger>
+    <Popover isOpen={isOpen} onOpenChange={setIsOpen}>
+      <Button
+        aria-label="Set category"
+        className="p-0"
+        data-testid="add-button-trigger"
+        isIconOnly
+        render={(props) => <button {...props} title="Set category" />}
+        size="sm"
+        variant="tertiary"
+      >
+        <TiPlus size="1em" />
+      </Button>
 
-      <PopoverContent className="w-[320px]">
-        {() => (
+      <Popover.Content className="w-[320px]">
+        <Popover.Arrow />
+        <Popover.Dialog aria-label="Set category">
           <div className="w-full p-4">
             <TransactionSetCategoryButton
               categories={categories}
@@ -70,8 +59,8 @@ export default function TransactionCellAddCategoryButton({
               transactions={[{ amount, transaction: id }]}
             />
           </div>
-        )}
-      </PopoverContent>
+        </Popover.Dialog>
+      </Popover.Content>
     </Popover>
   );
 }

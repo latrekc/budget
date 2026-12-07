@@ -1,4 +1,4 @@
-import { ButtonGroup } from "@nextui-org/react";
+import { ButtonGroup } from "@heroui/react";
 import { graphql, useFragment } from "react-relay";
 
 import { CategoryButtons$key } from "./__generated__/CategoryButtons.graphql";

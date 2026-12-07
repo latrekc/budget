@@ -1,6 +1,6 @@
 import { PubSubChannels } from "@/lib/types";
 import { usePubSub } from "@/lib/usePubSub";
-import { Autocomplete, AutocompleteItem } from "@nextui-org/react";
+import { ComboBox, FieldError, Input, Label, ListBox } from "@heroui/react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { graphql, useRefetchableFragment } from "react-relay";
 import CategoryChip from "./CategoryChip";
@@ -8,6 +8,10 @@ import {
   CategoryAutocomplete$data,
   CategoryAutocomplete$key,
 } from "./__generated__/CategoryAutocomplete.graphql";
+
+type Category = NonNullable<
+  CategoryAutocomplete$data["categories_for_autocomplete"]
+>[number];
 
 type Props = {
   autoFocus?: boolean;
@@ -90,34 +94,39 @@ export default function CategoryAutocomplete({
   );
 
   return (
-    <Autocomplete
+    <ComboBox
       autoFocus={autoFocus}
       className="max-w-xs"
-      errorMessage={error}
+      // Items are filtered in onInputChange (by name and parent names).
+      defaultFilter={() => true}
       fullWidth={!isSmall}
-      isClearable={false}
       isDisabled={isDisabled}
       isInvalid={error != null}
       items={categories ?? []}
-      label={label}
       menuTrigger="input"
       onInputChange={onInputChange}
       onSelectionChange={onSelect}
-      placeholder="Select category"
-      popoverProps={{
-        classNames: {
-          content: "w-[450px]",
-        },
-      }}
-      size={isSmall ? "sm" : "md"}
     >
-      {(category) => (
-        <AutocompleteItem key={category.id} value={category.id}>
-          <div className="flex shrink flex-row flex-wrap">
-            <CategoryChip category={category} />
-          </div>
-        </AutocompleteItem>
-      )}
-    </Autocomplete>
+      <Label>{label}</Label>
+      <ComboBox.InputGroup>
+        <Input
+          className={isSmall ? "h-8 text-sm" : undefined}
+          placeholder="Select category"
+        />
+        <ComboBox.Trigger />
+      </ComboBox.InputGroup>
+      <FieldError>{error}</FieldError>
+      <ComboBox.Popover className="w-[450px]">
+        <ListBox>
+          {(category: Category) => (
+            <ListBox.Item id={category.id} textValue={category.name}>
+              <div className="flex shrink flex-row flex-wrap">
+                <CategoryChip category={category} />
+              </div>
+            </ListBox.Item>
+          )}
+        </ListBox>
+      </ComboBox.Popover>
+    </ComboBox>
   );
 }

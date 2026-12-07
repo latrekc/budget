@@ -2,11 +2,13 @@ import { PubSubChannels } from "@/lib/types";
 import { usePubSub } from "@/lib/usePubSub";
 import {
   Button,
-  Input,
+  CloseButton,
+  FieldError,
+  InputGroup,
+  Label,
   Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@nextui-org/react";
+  TextField,
+} from "@heroui/react";
 import { FormEvent, useCallback, useMemo, useState } from "react";
 import { TiPlus } from "react-icons/ti";
 import { graphql, useMutation } from "react-relay";
@@ -31,7 +33,7 @@ export default function CategoryAddButton({
   }, []);
 
   const variant = useMemo(() => {
-    return value.length > 0 ? "bordered" : "flat";
+    return value.length > 0 ? "primary" : "secondary";
   }, [value]);
 
   const [commitMutation, isMutationInFlight] =
@@ -92,48 +94,48 @@ export default function CategoryAddButton({
   const label = parent != null ? "Add subcategory" : "Add category";
 
   return (
-    <Popover
-      backdrop="opaque"
-      isOpen={isOpen}
-      onOpenChange={onOpenChange}
-      showArrow
-    >
-      <PopoverTrigger>
-        <Button
-          aria-label={label}
-          isIconOnly={!withLabel}
-          size="sm"
-          startContent={withLabel ? <TiPlus size="2em" /> : null}
-          title={label}
-          variant="flat"
-        >
-          {withLabel ? label : <TiPlus size="2em" />}
-        </Button>
-      </PopoverTrigger>
-      <PopoverContent className="w-[320px]">
-        {() => (
+    <Popover isOpen={isOpen} onOpenChange={onOpenChange}>
+      <Button
+        aria-label={label}
+        isIconOnly={!withLabel}
+        size="sm"
+        render={(props) => <button {...props} title={label} />}
+        variant="tertiary"
+      >
+        <TiPlus size="2em" />
+        {withLabel ? label : null}
+      </Button>
+      <Popover.Content className="w-[320px]">
+        <Popover.Arrow />
+        <Popover.Dialog aria-label={label}>
           <div className="w-full p-4">
             <form onSubmit={onSubmit}>
-              <Input
-                autoFocus
+              <TextField
                 className="p-4"
-                data-testid="input"
-                errorMessage={error?.message}
-                isClearable
                 isDisabled={isMutationInFlight}
                 isInvalid={error != null}
-                label={label}
-                labelPlacement="inside"
-                onClear={onClear}
-                onValueChange={setValue}
-                size="sm"
+                onChange={setValue}
                 value={value}
-                variant={variant}
-              />
+              >
+                <Label>{label}</Label>
+                <InputGroup variant={variant}>
+                  <InputGroup.Input autoFocus data-testid="input" />
+                  {value.length > 0 ? (
+                    <InputGroup.Suffix>
+                      <CloseButton
+                        aria-label="Clear"
+                        data-testid="clear-button"
+                        onPress={onClear}
+                      />
+                    </InputGroup.Suffix>
+                  ) : null}
+                </InputGroup>
+                <FieldError>{error?.message}</FieldError>
+              </TextField>
             </form>
           </div>
-        )}
-      </PopoverContent>
+        </Popover.Dialog>
+      </Popover.Content>
     </Popover>
   );
 }

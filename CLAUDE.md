@@ -43,7 +43,7 @@ Personal budget tracker: Next.js 14 (App Router) + GraphQL API + SQLite.
 **Client** (`app/components/`):
 
 - Uses Relay for data fetching with `__generated__/` fragments. `relay-compiler` must be run after GraphQL schema changes.
-- NextUI component library + Tailwind CSS for styling.
+- HeroUI v3 component library + Tailwind CSS v4 for styling (no `tailwind.config.js`; `app/globals.css` imports `tailwindcss` and `@heroui/styles`).
 - ECharts for dashboard visualizations.
 - `FiltersProvider` (React Context + useReducer) manages shared filter state across Transactions, Categories, and Dashboard pages.
 - `usePubSub` provides a simple pub/sub mechanism to coordinate UI updates after mutations.

@@ -89,6 +89,8 @@ describe("Filters", () => {
     const items = screen.getAllByTestId("accordion-item");
     expect(items).toHaveLength(1);
     expect(screen.getByTestId("filters-categories")).toBeInTheDocument();
+    // No selected filters -> no count badge rendered.
+    expect(screen.queryAllByTestId("badge")).toHaveLength(0);
   });
 
   it("renders 3 accordion items when all true and asserts count 3", () => {
@@ -119,7 +121,7 @@ describe("Filters", () => {
     render(<Filters data={mockData} categories={true} />);
     const badges = screen.getAllByTestId("badge");
     // first badge should have content 3
-    expect(badges[0].getAttribute("data-content")).toBe("3");
+    expect(badges[0]).toHaveTextContent("3");
   });
 
   it("badge shows count for months", () => {
@@ -132,7 +134,7 @@ describe("Filters", () => {
     });
     render(<Filters data={mockData} months={true} />);
     const badges = screen.getAllByTestId("badge");
-    expect(badges[0].getAttribute("data-content")).toBe("1");
+    expect(badges[0]).toHaveTextContent("1");
   });
 
   it("badge shows count for sources", () => {
@@ -145,7 +147,7 @@ describe("Filters", () => {
     });
     render(<Filters data={mockData} sources={true} />);
     const badges = screen.getAllByTestId("badge");
-    expect(badges[0].getAttribute("data-content")).toBe("2");
+    expect(badges[0]).toHaveTextContent("2");
   });
 
   it("renders FiltersCategories FiltersMonths FiltersSources passing dispatch filtersState", () => {

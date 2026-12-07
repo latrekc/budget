@@ -1,4 +1,4 @@
-import { Switch } from "@nextui-org/react";
+import { Label, Switch } from "@heroui/react";
 import { Dispatch, useCallback } from "react";
 
 import {
@@ -22,10 +22,15 @@ export default function ComplitedFilter({
   return (
     <Switch
       isSelected={filters.onlyUncomplited}
-      onValueChange={onOnlyUncomplitedToggle}
+      onChange={onOnlyUncomplitedToggle}
       size="sm"
     >
-      Only uncategorised
+      <Switch.Content>
+        <Switch.Control>
+          <Switch.Thumb />
+        </Switch.Control>
+        <Label>Only uncategorised</Label>
+      </Switch.Content>
     </Switch>
   );
 }

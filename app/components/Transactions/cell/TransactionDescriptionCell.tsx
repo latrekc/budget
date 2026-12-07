@@ -20,7 +20,7 @@ export default function TransactionDescriptionCell({
 
   return (
     <>
-      <div className="select-all text-base">{description}</div>
+      <div className="text-base select-all">{description}</div>
       <div className="text-xs">{format(date, "D MMMM YYYY, dddd")}</div>
     </>
   );

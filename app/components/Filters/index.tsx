@@ -1,4 +1,5 @@
-import { Accordion, AccordionItem, Badge } from "@nextui-org/react";
+import { Accordion, Badge } from "@heroui/react";
+import { ReactNode } from "react";
 import { graphql, useFragment } from "react-relay";
 import FiltersCategories from "./FiltersCategories";
 import FiltersMonths from "./FiltersMonths";
@@ -32,56 +33,83 @@ export default function Filters({
   const { dispatch, filtersState } = useFilters();
 
   return (
-    <Accordion defaultSelectedKeys={["categories"]} variant="shadow">
-      <AccordionItem
-        hidden={!categories}
-        key="categories"
-        textValue="Categories"
-        title={
-          <AccordionItemTitle
-            list={[
-              ...(filtersState.categories ?? []),
-              ...(filtersState.ignoreCategories ?? []),
-            ]}
-            name="Categories"
+    <Accordion defaultExpandedKeys={["categories"]} variant="surface">
+      {categories && (
+        <FiltersAccordionItem
+          id="categories"
+          title={
+            <AccordionItemTitle
+              list={[
+                ...(filtersState.categories ?? []),
+                ...(filtersState.ignoreCategories ?? []),
+              ]}
+              name="Categories"
+            />
+          }
+        >
+          <FiltersCategories
+            categories={data}
+            dispatch={dispatch}
+            filterCategories={data}
+            filters={filtersState}
           />
-        }
-      >
-        <FiltersCategories
-          categories={data}
-          dispatch={dispatch}
-          filterCategories={data}
-          filters={filtersState}
-        />
-      </AccordionItem>
+        </FiltersAccordionItem>
+      )}
 
-      <AccordionItem
-        hidden={!months}
-        key="months"
-        textValue="Months"
-        title={<AccordionItemTitle list={filtersState.months} name="Months" />}
-      >
-        <FiltersMonths
-          dispatch={dispatch}
-          filters={filtersState}
-          statistic={data}
-        />
-      </AccordionItem>
-      <AccordionItem
-        hidden={!sources}
-        key="sources"
-        textValue="Sources"
-        title={
-          <AccordionItemTitle list={filtersState.sources} name="Sources" />
-        }
-      >
-        <FiltersSources
-          dispatch={dispatch}
-          filters={filtersState}
-          statistic={data}
-        />
-      </AccordionItem>
+      {months && (
+        <FiltersAccordionItem
+          id="months"
+          title={
+            <AccordionItemTitle list={filtersState.months} name="Months" />
+          }
+        >
+          <FiltersMonths
+            dispatch={dispatch}
+            filters={filtersState}
+            statistic={data}
+          />
+        </FiltersAccordionItem>
+      )}
+
+      {sources && (
+        <FiltersAccordionItem
+          id="sources"
+          title={
+            <AccordionItemTitle list={filtersState.sources} name="Sources" />
+          }
+        >
+          <FiltersSources
+            dispatch={dispatch}
+            filters={filtersState}
+            statistic={data}
+          />
+        </FiltersAccordionItem>
+      )}
     </Accordion>
+  );
+}
+
+function FiltersAccordionItem({
+  children,
+  id,
+  title,
+}: {
+  children: ReactNode;
+  id: string;
+  title: ReactNode;
+}) {
+  return (
+    <Accordion.Item id={id}>
+      <Accordion.Heading>
+        <Accordion.Trigger>
+          {title}
+          <Accordion.Indicator />
+        </Accordion.Trigger>
+      </Accordion.Heading>
+      <Accordion.Panel>
+        <Accordion.Body>{children}</Accordion.Body>
+      </Accordion.Panel>
+    </Accordion.Item>
   );
 }
 
@@ -92,17 +120,22 @@ function AccordionItemTitle({
   list: null | readonly string[];
   name: string;
 }) {
+  const count = (list ?? []).length;
+
   return (
-    <Badge
-      color="primary"
-      content={(list ?? []).length > 0 ? list?.length : null}
-      placement="top-right"
-      shape="rectangle"
-      showOutline={false}
-      size="sm"
-      variant="solid"
-    >
+    <Badge.Anchor>
       <div className="pr-2">{name}</div>
-    </Badge>
+      {count > 0 && (
+        <Badge
+          className="rounded-sm"
+          color="accent"
+          placement="top-right"
+          size="sm"
+          variant="primary"
+        >
+          {count}
+        </Badge>
+      )}
+    </Badge.Anchor>
   );
 }

@@ -90,7 +90,7 @@ describe("AmountValue", () => {
       <AmountValue amount={0} currency={"GBP" as Currency} />,
     );
     const span = container.querySelector("span");
-    expect(span).toHaveClass("text-default-500");
+    expect(span).toHaveClass("text-muted");
   });
 
   it("applies default color when secondary is true", () => {
@@ -102,7 +102,7 @@ describe("AmountValue", () => {
       />,
     );
     const span = container.querySelector("span");
-    expect(span).toHaveClass("text-default-500");
+    expect(span).toHaveClass("text-muted");
   });
 
   it("applies small text size", () => {
@@ -180,7 +180,7 @@ describe("AmountValue", () => {
     );
     const span = container.querySelector("span");
     expect(span).toHaveClass("text-green-900");
-    expect(span).not.toHaveClass("text-default-500");
+    expect(span).not.toHaveClass("text-muted");
   });
 
   it("applies red color when secondary is false explicitly for negative", () => {
@@ -193,6 +193,6 @@ describe("AmountValue", () => {
     );
     const span = container.querySelector("span");
     expect(span).toHaveClass("text-red-900");
-    expect(span).not.toHaveClass("text-default-500");
+    expect(span).not.toHaveClass("text-muted");
   });
 });

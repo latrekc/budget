@@ -1,14 +1,6 @@
 import { monthNames } from "@/lib/dates";
 import { DEFAULT_CURRENCY } from "@/lib/types";
-import {
-  ScrollShadow,
-  Table,
-  TableBody,
-  TableCell,
-  TableColumn,
-  TableHeader,
-  TableRow,
-} from "@nextui-org/react";
+import { ScrollShadow, Table } from "@heroui/react";
 import { useMemo } from "react";
 import AmountValue, { Size } from "../AmountValue";
 import CategoryChip2 from "../Categories/CategoryChip2";
@@ -68,56 +60,62 @@ export function DashboardTooltip({
         />
       </div>
       <ScrollShadow className="max-h-[400px]">
-        <Table
-          removeWrapper
-          selectedKeys={current ? [current] : []}
-          selectionMode="single"
-        >
-          <TableHeader>
-            <TableColumn>Name</TableColumn>
-            <TableColumn className="text-right">Income</TableColumn>
-            <TableColumn className="text-right">Outcome</TableColumn>
-            <TableColumn className="text-right">Saldo</TableColumn>
-          </TableHeader>
-          <TableBody>
-            {rows.map(({ income, month, outcome }) => (
-              <TableRow key={month}>
-                <TableCell>{formatMonth(month)}</TableCell>
-                <TableCell className="text-right">
-                  {income > 0 ? (
-                    <AmountValue
-                      amount={income}
-                      currency={DEFAULT_CURRENCY}
-                      size={Size.Small}
-                    />
-                  ) : (
-                    "—"
-                  )}
-                </TableCell>
-                <TableCell className="text-right">
-                  {outcome < 0 ? (
-                    <AmountValue
-                      amount={outcome}
-                      currency={DEFAULT_CURRENCY}
-                      size={Size.Small}
-                    />
-                  ) : (
-                    "—"
-                  )}
-                </TableCell>
-                <TableCell className="text-right">
-                  {income + outcome != 0 ? (
-                    <AmountValue
-                      amount={income + outcome}
-                      currency={DEFAULT_CURRENCY}
-                    />
-                  ) : (
-                    "—"
-                  )}
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
+        <Table variant="secondary">
+          <Table.Content
+            aria-label="Months"
+            selectedKeys={current ? [current] : []}
+            selectionMode="single"
+          >
+            <Table.Header>
+              <Table.Column isRowHeader>Name</Table.Column>
+              <Table.Column className="text-right">Income</Table.Column>
+              <Table.Column className="text-right">Outcome</Table.Column>
+              <Table.Column className="text-right">Saldo</Table.Column>
+            </Table.Header>
+            <Table.Body>
+              {rows.map(({ income, month, outcome }) => (
+                <Table.Row
+                  className="data-[selected=true]:bg-default"
+                  id={month}
+                  key={month}
+                >
+                  <Table.Cell>{formatMonth(month)}</Table.Cell>
+                  <Table.Cell className="text-right">
+                    {income > 0 ? (
+                      <AmountValue
+                        amount={income}
+                        currency={DEFAULT_CURRENCY}
+                        size={Size.Small}
+                      />
+                    ) : (
+                      "—"
+                    )}
+                  </Table.Cell>
+                  <Table.Cell className="text-right">
+                    {outcome < 0 ? (
+                      <AmountValue
+                        amount={outcome}
+                        currency={DEFAULT_CURRENCY}
+                        size={Size.Small}
+                      />
+                    ) : (
+                      "—"
+                    )}
+                  </Table.Cell>
+                  <Table.Cell className="text-right">
+                    {income + outcome != 0 ? (
+                      <AmountValue
+                        amount={income + outcome}
+                        currency={DEFAULT_CURRENCY}
+                      />
+                    ) : (
+                      "—"
+                    )}
+                  </Table.Cell>
+                </Table.Row>
+              ))}
+            </Table.Body>
+          </Table.Content>
         </Table>
       </ScrollShadow>
     </>

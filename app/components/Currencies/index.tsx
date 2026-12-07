@@ -1,6 +1,6 @@
 import { Currency, DEFAULT_CURRENCY, PubSubChannels } from "@/lib/types";
 import { usePubSub } from "@/lib/usePubSub";
-import { Chip, Tab, Tabs } from "@nextui-org/react";
+import { Chip, Tabs } from "@heroui/react";
 import { useEffect, useMemo } from "react";
 import {
   graphql,
@@ -63,21 +63,26 @@ export default function Currencies({
 
   return (
     <div className="p-3">
-      <Tabs aria-label="Currencies" items={items}>
-        {({ currency, rateClaims }) => (
-          <Tab
-            key={currency}
-            title={
-              <div className="flex items-center space-x-2">
-                <CurrencyIcon currency={currency as Currency} />
-                <span>{currency}</span>
-                {rateClaims > 0 ? <Chip size="sm">{rateClaims}</Chip> : null}
-              </div>
-            }
-          >
+      <Tabs>
+        <Tabs.ListContainer>
+          <Tabs.List aria-label="Currencies">
+            {items.map(({ currency, rateClaims }) => (
+              <Tabs.Tab id={currency} key={currency}>
+                <div className="flex items-center space-x-2">
+                  <CurrencyIcon currency={currency as Currency} />
+                  <span>{currency}</span>
+                  {rateClaims > 0 ? <Chip size="sm">{rateClaims}</Chip> : null}
+                </div>
+                <Tabs.Indicator />
+              </Tabs.Tab>
+            ))}
+          </Tabs.List>
+        </Tabs.ListContainer>
+        {items.map(({ currency }) => (
+          <Tabs.Panel id={currency} key={currency}>
             <CurrencyRates currency={currency as Currency} />
-          </Tab>
-        )}
+          </Tabs.Panel>
+        ))}
       </Tabs>
     </div>
   );
